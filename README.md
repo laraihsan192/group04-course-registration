@@ -68,7 +68,7 @@ python -m unittest discover -s tests -v
 - `docs/` contains the project description, requirements, design and test evidence.
 - `uml/` contains editable PlantUML diagrams and SVG renders.
 - `tests/` contains automated form and database integration tests.
-- `prompts/` contains agent task records.
+- `prompts/` contains implementation task briefs.
 
 ## Incremental development
 
@@ -84,7 +84,7 @@ contributed to the following parts of the project.
 | Team member | What they did | Commits |
 | --- | --- | ---: |
 | Lara Ihssan Toma | Defined the project scope and assumptions, drafted the requirements, and created the initial incremental development plan. | 6 |
-| Leen Munther Hasan | Created the course and section data model, updated the architecture and incremental plan, and started the traceability matrix and AI development log. | 5 |
+| Leen Munther Hasan | Created the course and section data model, updated the architecture and incremental plan, and started the traceability matrix and development log. | 5 |
 | Leen Tawfiq Hosary | Drafted the system architecture and created the use case and registration sequence diagrams. | 4 |
 | Leen Wael Albitar | Updated the README, implemented demo sign-in and course search, and added automated tests. | 18 |
 

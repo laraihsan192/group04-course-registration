@@ -1,6 +1,6 @@
 # Phase 1 corrections and Phase 2 registration
 
-**Agent** — Codex. **Version scope** — Phase 1 design repairs and Phase 2
+**Version scope** — Phase 1 design repairs and Phase 2
 sign-in, course search, and registration. The version scope refers to the
 [development plan](../docs/incremental_development_plan.md).
 

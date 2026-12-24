@@ -21,7 +21,7 @@ describe the planned checkpoints. The existing tag is `v0.1.0-design`.
 | `v0.1.0-design` | Design | Demo sign-in and course search | Sign-in and search flows, course and section data model | FR-01–02 · [Architecture](architecture.md), [Use cases](../uml/use_cases.md), [Data model](../uml/data_model.md) |
 | `v0.1.0` | Working | Demo sign-in and course search | Prototype on the feature branch with six passing automated tests | FR-01–02 · [Application](https://github.com/laraihsan192/group04-course-registration/blob/feature/sign-in-course-search/src/app.py), [Tests](https://github.com/laraihsan192/group04-course-registration/blob/feature/sign-in-course-search/tests/test_auth_catalog.py) |
 | `v0.2.0-design` | Design | Section registration and enrollment checks | Registration flow with success and rejection paths | FR-03–06, NFR-01 (enrollment access), NFR-02 · [Registration sequence](../uml/register_sequence.md) |
-| `v0.2.0` | Working | Section registration and enrollment checks | Registration demo, passing enrollment and last-seat tests run by the coding agent | FR-03–06, NFR-01 (enrollment access), NFR-02 · [Enrollment](../src/enrollment.py), [Tests](../tests/test_enrollment.py) |
+| `v0.2.0` | Working | Section registration and enrollment checks | Registration demo, passing automated enrollment and last-seat tests | FR-03–06, NFR-01 (enrollment access), NFR-02 · [Enrollment](../src/enrollment.py), [Tests](../tests/test_enrollment.py) |
 | `v0.3.0-design` | Design | Drop a section and view the semester timetable | Drop flow and timetable design | FR-07–08, NFR-01 · [Drop sequence](../uml/drop_sequence.puml), [Architecture](architecture.md) |
 | `v0.3.0` | Working | Drop a section and view the semester timetable | Planned drop and timetable implementation and tests | FR-07–08, NFR-01 · [Use cases](use_case_descriptions.md#uc7-drop-section), [Data model](../uml/data_model.md) |
 | `v1.0.0` | Final release | Complete student registration workflow | End-to-end demo, passing tests, final diagrams, demo video, and presentation slides | All requirement IDs · [Traceability](traceability_matrix.md), [Testing](testing.md), [Phase 2 integration tests](../tests/test_enrollment.py) and planned end-to-end validation |
@@ -35,7 +35,7 @@ describe the planned checkpoints. The existing tag is `v0.1.0-design`.
 ## v0.1.0 — Sign-in and course search
 
 - **Main question** — Can a student use a demo account to find the section they want?
-- **Tools** — Coding agent, browser, and automated tests.
+- **Tools** — Browser and automated tests.
 - **Acceptance criteria** — A valid demo account can sign in, and a failed sign-in shows a clear message. Searching by name or code returns matching courses and shows their sections, meeting times, and remaining seats.
 
 ## v0.2.0-design — Section registration
@@ -47,7 +47,7 @@ describe the planned checkpoints. The existing tag is `v0.1.0-design`.
 ## v0.2.0 — Section registration
 
 - **Main question** — Can an eligible student register, and does the system explain why a request was rejected?
-- **Tools** — Coding agent, browser, and automated tests.
+- **Tools** — Browser and automated tests.
 - **Acceptance criteria** — A valid request saves the enrollment, confirms it, and reduces the available seat count by one. A closed registration period, missing prerequisite, full section, or timetable conflict shows a clear reason and leaves the enrollment and seat count unchanged. Back-to-back classes are allowed. Students can register only for their own accounts, and at most one student can claim the last seat.
 
 ## v0.3.0-design — Drop and timetable
@@ -59,11 +59,11 @@ describe the planned checkpoints. The existing tag is `v0.1.0-design`.
 ## v0.3.0 — Drop and timetable
 
 - **Main question** — Does dropping a section update the student’s timetable and free a seat?
-- **Tools** — Coding agent, browser, and automated tests.
+- **Tools** — Browser and automated tests.
 - **Acceptance criteria** — The timetable shows the student’s enrolled sections by day and time. A successful drop removes the section from the timetable and frees one seat. If the drop period is closed or the student is no longer enrolled in the section, the system explains why the request failed and leaves the timetable and seat count unchanged. Students can view only their own timetable and change only their own enrollments.
 
 ## v1.0.0 — Final integrated release
 
 - **Main question** — Can a student complete the whole workflow from signing in to dropping a section?
 - **Tools** — Browser, automated tests, GitHub, and the presentation slides.
-- **Acceptance criteria** — The team can sign in as Leen, find a course, register during the registration period, see the section on her timetable, and drop it during the allowed drop period. The end-to-end tests pass, the setup instructions work, and the final diagrams, traceability matrix, and AI development log reflect the released system.
+- **Acceptance criteria** — The team can sign in as Leen, find a course, register during the registration period, see the section on her timetable, and drop it during the allowed drop period. The end-to-end tests pass, the setup instructions work, and the final diagrams, traceability matrix, and development evidence reflect the released system.
