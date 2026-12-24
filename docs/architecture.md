@@ -13,9 +13,9 @@ Demo sign-in is local. It has no dependency on the university’s identity servi
 | C4 Level 1 | The Student’s relationship to the registration system | [PlantUML](../uml/c4_context.puml) | [SVG](../uml/rendered/c4_context.svg) |
 | C4 Level 2 | The Flask/Jinja server and SQLite store inside the system boundary | [PlantUML](../uml/c4_container.puml) | [SVG](../uml/rendered/c4_container.svg) |
 | Component view | How the server’s routes, templates, enrollment rules, and data access collaborate | [PlantUML](../uml/component_app.puml) | [SVG](../uml/rendered/component_app.svg) |
-| Deployment | The browser and Flask process share one demo machine and use localhost HTTP | [PlantUML](../uml/deployment.puml) | [SVG](../uml/rendered/deployment.svg) |
 
-The browser runs on the student’s computer and displays server-rendered HTML.
+The browser and Flask run on one demo computer over localhost HTTP. Flask
+serves the HTML and reads the SQLite file locally.
 The registrar and instructors are stakeholders. The current demo exposes its
 flows to the Student actor.
 
@@ -26,10 +26,7 @@ flows to the Student actor.
 | Use cases | Student goals and included registration checks | [PlantUML](../uml/use_cases.puml) | [SVG](../uml/rendered/use_cases.svg) |
 | Registration sequence | HTTP form, session, validation order and SQLite transaction | [PlantUML](../uml/registration_sequence.puml) | [SVG](../uml/rendered/registration_sequence.svg) |
 | Registration activity | Student and system actions, guards and rejection paths | [PlantUML](../uml/registration_activity.puml) | [SVG](../uml/rendered/registration_activity.svg) |
-| Drop sequence | Planned ownership and period checks and transactional removal | [PlantUML](../uml/drop_sequence.puml) | [SVG](../uml/rendered/drop_sequence.svg) |
-| Enrollment state | State derived from an enrollment row, with a planned drop transition | [PlantUML](../uml/enrollment_state.puml) | [SVG](../uml/rendered/enrollment_state.svg) |
 | Class and module model | Domain attributes and multiplicities, plus the implementing Python module operations | [PlantUML](../uml/class_model.puml) | [SVG](../uml/rendered/class_model.svg) |
-| SQLite data model | Persisted tables, keys and relationships | [PlantUML](../uml/data_model.puml) | [SVG](../uml/rendered/data_model.svg) |
 
 ## Component responsibilities
 
