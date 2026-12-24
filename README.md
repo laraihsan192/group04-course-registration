@@ -19,7 +19,7 @@ In the final demo, a student will sign in, find a section, register for it, and 
 
 ## Tools
 
-We use GitHub for version control, Markdown for documentation, and Mermaid for diagrams. We plan to use a coding agent for implementation and testing.
+We use GitHub for version control, Markdown for documentation, and PlantUML for diagrams.
 
 ## Architecture and diagrams
 
@@ -30,8 +30,8 @@ We use GitHub for version control, Markdown for documentation, and Mermaid for d
 
 ## Repository structure
 
-- `docs/` contains the [project description](docs/project_description.md), [requirements](docs/requirements.md), [incremental plan](docs/incremental_development_plan.md), architecture, traceability matrix, and AI development log.
-- `uml/` contains the editable project diagrams.
+- `docs/` contains the [project description](docs/project_description.md), [requirements](docs/requirements.md), [incremental plan](docs/incremental_development_plan.md), architecture, use case descriptions, and the traceability matrix.
+- `uml/` contains editable PlantUML sources and rendered SVG diagrams.
 
 ## Incremental development
 
@@ -47,7 +47,7 @@ contributed to the following parts of the project.
 | Team member | What they did | Commits |
 | --- | --- | ---: |
 | Lara Ihssan Toma | Defined the project scope and assumptions, drafted the requirements, and created the initial incremental development plan. | 6 |
-| Leen Munther Hasan | Created the course and section data model, updated the architecture and incremental plan, and started the traceability matrix and AI development log. | 5 |
+| Leen Munther Hasan | Created the course and section data model, updated the architecture and incremental plan, and started the traceability matrix and development log. | 5 |
 | Leen Tawfiq Hosary | Drafted the system architecture and created the use case and registration sequence diagrams. | 4 |
 | Leen Wael Albitar | Updated the README, implemented demo sign-in and course search, and added automated tests. | 12 |
 

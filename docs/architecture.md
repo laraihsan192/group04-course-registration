@@ -16,8 +16,8 @@ Demo sign-in is local. It has no dependency on the university’s identity servi
 | Deployment | The browser and Flask process share one demo machine and use localhost HTTP | [PlantUML](../uml/deployment.puml) | [SVG](../uml/rendered/deployment.svg) |
 
 The browser runs on the student’s computer and displays server-rendered HTML.
-The registrar and instructors are stakeholders. The current demo exposes its
-flows to the Student actor.
+The registrar and instructors are stakeholders. The design exposes its student workflows
+through a single Student actor.
 
 ## Interaction, structure and behavior
 
