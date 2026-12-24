@@ -32,8 +32,8 @@ def check_conflicts(connection, student, section_id):
         """SELECT c.code, c.name
            FROM meeting_time AS proposed
            JOIN meeting_time AS existing ON proposed.day = existing.day
-               AND proposed.start_time < existing.end_time
-               AND existing.start_time < proposed.end_time
+               AND meeting_minutes(proposed.start_time) < meeting_minutes(existing.end_time)
+               AND meeting_minutes(existing.start_time) < meeting_minutes(proposed.end_time)
            JOIN enrollment AS e ON e.section_id = existing.section_id
            JOIN section AS s ON s.id = existing.section_id
            JOIN course AS c ON c.code = s.code

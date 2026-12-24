@@ -22,9 +22,13 @@ else Valid form token
     routes -> rules : register(connection, student, section_id, registration_open)
     activate rules
     rules -> rules : Check period, section and duplicate course
-    group Checks in order, stop at first rejection
+    opt Period, section, and duplicate checks passed
       rules -> rules : verify_prerequisites() · UC4
+    end
+    opt All earlier checks passed
       rules -> rules : check_seats() · UC5
+    end
+    opt All earlier checks passed
       rules -> rules : check_conflicts() · UC6
     end
     alt Rejected

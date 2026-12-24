@@ -1,6 +1,7 @@
 """SQLite connections, demo initialization, and read queries."""
 import sqlite3
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 
 from werkzeug.security import generate_password_hash
@@ -15,6 +16,8 @@ SCHEMA = (
     """CREATE TABLE IF NOT EXISTS meeting_time (
         id INTEGER PRIMARY KEY, section_id INTEGER NOT NULL REFERENCES section(id),
         day TEXT NOT NULL, start_time TEXT NOT NULL, end_time TEXT NOT NULL,
+        CHECK (start_time GLOB '[0-2][0-9]:[0-5][0-9]' AND start_time < '24:00'),
+        CHECK (end_time GLOB '[0-2][0-9]:[0-5][0-9]' AND end_time < '24:00'),
         CHECK (start_time < end_time)
     )""",
     """CREATE TABLE IF NOT EXISTS student (
@@ -57,9 +60,15 @@ SELECT c.code, c.name, s.id, s.number, {REMAINING} AS seats,
            ORDER BY {DAY_ORDER}, m.start_time, m.id
        )) AS meetings
 FROM course AS c JOIN section AS s ON s.code = c.code
-WHERE INSTR(LOWER(c.name), LOWER(?)) > 0 OR INSTR(LOWER(c.code), LOWER(?)) > 0
+WHERE INSTR(casefold_text(c.name), casefold_text(?)) > 0
+   OR INSTR(casefold_text(c.code), casefold_text(?)) > 0
 ORDER BY c.code, s.number, s.id
 """
+
+
+def meeting_minutes(text):
+    clock = datetime.strptime(text, "%H:%M")
+    return clock.hour * 60 + clock.minute
 
 
 @contextmanager
@@ -68,6 +77,8 @@ def connect(database):
     connection.row_factory = sqlite3.Row
     try:
         connection.execute("PRAGMA foreign_keys = ON")
+        connection.create_function("casefold_text", 1, str.casefold, deterministic=True)
+        connection.create_function("meeting_minutes", 1, meeting_minutes, deterministic=True)
         yield connection
     finally:
         connection.close()
@@ -109,6 +120,25 @@ def initialize(database):
                 statement = ""
         if statement.strip():
             raise ValueError("Incomplete demo seed statement")
+        normalize_meetings(connection)
+
+
+def normalize_meetings(connection):
+    meetings = connection.execute("SELECT id, start_time, end_time FROM meeting_time").fetchall()
+    for meeting in meetings:
+        try:
+            start = datetime.strptime(meeting["start_time"], "%H:%M")
+            end = datetime.strptime(meeting["end_time"], "%H:%M")
+            if start >= end:
+                raise ValueError("start must precede end")
+        except ValueError as error:
+            raise ValueError(f"Invalid time range for meeting {meeting['id']}") from error
+        times = (start.strftime("%H:%M"), end.strftime("%H:%M"))
+        if times != (meeting["start_time"], meeting["end_time"]):
+            connection.execute(
+                "UPDATE meeting_time SET start_time = ?, end_time = ? WHERE id = ?",
+                (*times, meeting["id"]),
+            )
 
 
 def search(connection, query):

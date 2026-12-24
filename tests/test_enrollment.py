@@ -80,6 +80,45 @@ class EnrollmentTests(unittest.TestCase):
         self.assertIn(b"Registration successful.", self.action(client, "/register/7").data)
         self.assertEqual(self.records(), [("leen", 1), ("leen", 7)])
 
+    def test_legacy_meeting_times_detect_overlap_and_are_normalized_on_restart(self):
+        legacy_database = self.database.with_name("legacy.sqlite3")
+        with sqlite3.connect(legacy_database) as connection:
+            connection.execute("""CREATE TABLE meeting_time (
+                id INTEGER PRIMARY KEY, section_id INTEGER NOT NULL REFERENCES section(id),
+                day TEXT NOT NULL, start_time TEXT NOT NULL, end_time TEXT NOT NULL,
+                CHECK (start_time < end_time)
+            )""")
+        app = create_app(legacy_database)
+        with store.connect(legacy_database) as connection:
+            connection.execute("INSERT INTO course VALUES ('ART202', 'Drawing')")
+            connection.execute("INSERT INTO section VALUES (8, 'ART202', '01', 5, 0)")
+            connection.execute("INSERT INTO meeting_time VALUES (81, 8, 'Wednesday', '9:30', '9:45')")
+        client = app.test_client()
+        sign_in(client)
+        self.assertIn(b"Registration successful.", self.action(client, "/register/3").data)
+        self.assertIn(b"Timetable conflict with CS101", self.action(client, "/register/8").data)
+        create_app(legacy_database)
+        with store.connect(legacy_database) as connection:
+            times = connection.execute(
+                "SELECT start_time, end_time FROM meeting_time WHERE id = 81"
+            ).fetchone()
+            self.assertEqual(tuple(times), ("09:30", "09:45"))
+            self.assertEqual([row[0] for row in connection.execute(
+                "SELECT section_id FROM enrollment"
+            )], [3])
+
+    def test_new_catalog_rejects_noncanonical_meeting_times(self):
+        with store.connect(self.database) as connection:
+            with self.assertRaises(sqlite3.IntegrityError):
+                connection.execute("INSERT INTO meeting_time VALUES (81, 3, 'Wednesday', '9:30', '9:45')")
+
+    def test_search_casefolds_accented_titles(self):
+        with store.connect(self.database) as connection:
+            connection.execute("INSERT INTO course VALUES ('ART202', 'Économie appliquée')")
+            connection.execute("INSERT INTO section VALUES (8, 'ART202', '01', 5, 0)")
+        response = self.student().get("/catalog", query_string={"q": "éConOMIe"})
+        self.assertIn(b"ART202", response.data)
+
     def test_section_without_scheduled_meetings_can_be_registered(self):
         with store.connect(self.database) as connection:
             connection.execute("INSERT INTO course VALUES ('LAB210', 'Project Lab')")

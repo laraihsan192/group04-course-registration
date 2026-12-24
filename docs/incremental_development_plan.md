@@ -24,7 +24,7 @@ describe the planned checkpoints. The existing tag is `v0.1.0-design`.
 | `v0.2.0` | Working | Section registration and enrollment checks | Registration demo, passing enrollment and last-seat tests run by the coding agent | FR-03–06, NFR-01 (enrollment access), NFR-02 · [Enrollment](../src/enrollment.py), [Tests](../tests/test_enrollment.py) |
 | `v0.3.0-design` | Design | Drop a section and view the semester timetable | Drop flow and timetable design | FR-07–08, NFR-01 · [Drop sequence](../uml/drop_sequence.puml), [Architecture](architecture.md) |
 | `v0.3.0` | Working | Drop a section and view the semester timetable | Planned drop and timetable implementation and tests | FR-07–08, NFR-01 · [Use cases](use_case_descriptions.md#uc7-drop-section), [Data model](../uml/data_model.md) |
-| `v1.0.0` | Final release | Complete student registration workflow | End-to-end demo, passing tests, final diagrams, demo video, and presentation slides | All requirement IDs · [Traceability](traceability_matrix.md), [Testing](testing.md), [End-to-end tests](../tests/test_enrollment.py) |
+| `v1.0.0` | Final release | Complete student registration workflow | End-to-end demo, passing tests, final diagrams, demo video, and presentation slides | All requirement IDs · [Traceability](traceability_matrix.md), [Testing](testing.md), [Phase 2 integration tests](../tests/test_enrollment.py) and planned end-to-end validation |
 
 ## v0.1.0-design — Sign-in and course search
 

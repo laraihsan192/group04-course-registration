@@ -43,7 +43,9 @@ flows to the Student actor.
   records into catalog availability. A write transaction
   acquires the database writer lock before the session and enrollment checks.
   Available seats are computed from capacity, the preseeded baseline occupancy,
-  and active enrollments. There is no independently updated seat counter.
+  and active enrollments. There is no independently updated seat counter. The
+  store normalizes legacy meeting times at startup. Catalog matching uses Unicode
+  case folding and overlap checks compare numeric clock times.
 - [Templates](../src/templates/) show demo sign-in, the catalog, and registration feedback.
 
 Render from the repository root with PlantUML 1.2026.1 and its bundled C4 library.

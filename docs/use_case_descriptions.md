@@ -29,7 +29,7 @@ signs out, the system revokes the session and opens the sign-in page.
 - **Success postcondition** — The catalog shows matching sections.
 
 1. The student opens the catalog or enters part of a code or name.
-2. The system matches the query case-insensitively.
+2. The system uses Unicode case folding to match course names and codes.
 3. The system lists sections, meetings and available seats. Sections with no
    scheduled meetings display “To be announced.”
 
@@ -93,8 +93,9 @@ rejection. Rejections leave seat counts and enrollments unchanged.
 
 1. The system compares the target section’s scheduled meetings with the same
    weekday’s meetings from the student’s active enrollments.
-2. A pair overlaps when each meeting starts before the other ends. If no
-   pair overlaps, validation succeeds.
+2. The system converts scheduled times to minutes from midnight. A pair overlaps
+   when each meeting starts before the other ends. If no known pair overlaps,
+   validation succeeds.
 
 **Alternative.** 2a. An overlap is found. The system names a conflicting course
 and rejects registration.
