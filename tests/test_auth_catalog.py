@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from src.app import create_app
+from tests.form_helpers import sign_in
 
 
 class SignInAndCatalogTests(unittest.TestCase):
@@ -13,15 +14,13 @@ class SignInAndCatalogTests(unittest.TestCase):
         self.client = app.test_client()
 
     def sign_in(self):
-        return self.client.post(
-            "/", data={"username": "leen", "password": "demo-student"}
-        )
+        return sign_in(self.client)
 
     def test_valid_sign_in(self):
         self.assertEqual(self.sign_in().location, "/catalog")
 
     def test_invalid_sign_in(self):
-        response = self.client.post("/", data={"username": "leen", "password": "wrong"})
+        response = sign_in(self.client, password="wrong")
         self.assertIn(b"Try again", response.data)
         self.assertEqual(self.client.get("/catalog").location, "/")
 

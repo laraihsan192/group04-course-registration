@@ -13,30 +13,67 @@
 
 ## Project overview
 
-We’re building a web app that helps students plan their semester timetable. Students will be able to search for courses by name or code, compare sections, and register during the semester’s registration period. Before confirming enrollment, the app will check prerequisites, seat availability, and timetable conflicts.
+Students can sign in, search the course catalog, compare sections and register.
+Before adding an enrollment, the app checks prerequisites, seat availability
+and timetable conflicts. The demo uses fictional records and a configurable
+registration period. The design includes the planned timetable and drop flows.
 
-In the final demo, a student will sign in, find a section, register for it, and see it on their timetable. They’ll also be able to drop the section during the allowed drop period. The demo will use fictional student and course records for one semester.
+## Run locally
 
-## Tools
+Use Python 3.11 or later. Run these commands from the repository root.
 
-We use GitHub for version control, Markdown for documentation, and Mermaid for diagrams. We plan to use a coding agent for implementation and testing.
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m flask --app src.app run --host 127.0.0.1 --port 8000
+```
+
+Open [the demo](http://127.0.0.1:8000). On Windows PowerShell, activate the
+environment with `.venv\Scripts\Activate.ps1`.
+
+| Demo username | Password | Example |
+| --- | --- | --- |
+| `leen` | `demo-student` | Eligible for CS201 and AI301 |
+| `S1002` | `demo123` | Eligible for CS201 and the last seat in STAT201 |
+| `S1003` | `demo123` | Missing the CS201 prerequisite |
+
+Search for CS201 by code or “Data Structures” by title. Section 01 has
+available seats and Section 02 is full. After enrolling in CS201 Section 01, AI301 Section 01 is rejected for overlap
+and CS220 Section 01 is accepted because it starts exactly when CS201 ends.
+
+The default demo database is `instance/catalog.sqlite3`. Set `COURSE_DB`
+to a new file path for a clean demo. Set `COURSE_REGISTRATION_OPEN=0` before
+starting Flask to exercise the closed registration period. Registration
+defaults to open. The sample accounts use local demo authentication.
+
+```sh
+python -m unittest discover -s tests -v
+```
 
 ## Architecture and diagrams
 
-- [System architecture](docs/architecture.md) — C4 context and container views, plus the main application components.
-- [Use case diagram](uml/use_cases.md) — What a student can do in the app.
-- [Registration sequence diagram](uml/register_sequence.md) — What happens after a student requests a seat.
-- [Course and section data model](uml/data_model.md) — How courses, sections, and meeting times are related.
+- [System architecture](docs/architecture.md) — C4 context, container and
+  component views, with editable sources and rendered diagrams.
+- [Use case diagram and descriptions](uml/use_cases.md) — Student goals and
+  required registration checks.
+- [Registration sequence](uml/register_sequence.md) and [activity](uml/rendered/registration_activity.svg) — Transaction flow and rejection paths.
+- [Domain and data models](uml/data_model.md) — Domain relationships and SQLite tables.
+- [Traceability](docs/traceability_matrix.md) — Requirements, use cases, implementation and tests.
 
 ## Repository structure
 
-- `docs/` contains the [project description](docs/project_description.md), [requirements](docs/requirements.md), [incremental plan](docs/incremental_development_plan.md), architecture, traceability matrix, and AI development log.
-- `uml/` contains the editable project diagrams.
+- `src/` contains the Flask application, SQLite access, enrollment rules, and templates.
+- `data/` contains the fictional catalog seed.
+- `docs/` contains the project description, requirements, design and test evidence.
+- `uml/` contains editable PlantUML diagrams and SVG renders.
+- `tests/` contains automated form and database integration tests.
+- `prompts/` contains agent task records.
 
 ## Incremental development
 
 - [v0.1.0-design](https://github.com/laraihsan192/group04-course-registration/releases/tag/v0.1.0-design) — Reviewed design for demo sign-in and course search.
-- [Sign-in and course-search prototype](https://github.com/laraihsan192/group04-course-registration/tree/feature/sign-in-course-search) — Extra progress toward `v0.1.0`. All six automated tests passed.
+- [Sign-in and course-search prototype](https://github.com/laraihsan192/group04-course-registration/tree/feature/sign-in-course-search) — Extra progress toward `v0.1.0`. Its six baseline tests passed when rerun during reconciliation.
 
   
 ## Contributions
@@ -49,7 +86,7 @@ contributed to the following parts of the project.
 | Lara Ihssan Toma | Defined the project scope and assumptions, drafted the requirements, and created the initial incremental development plan. | 6 |
 | Leen Munther Hasan | Created the course and section data model, updated the architecture and incremental plan, and started the traceability matrix and AI development log. | 5 |
 | Leen Tawfiq Hosary | Drafted the system architecture and created the use case and registration sequence diagrams. | 4 |
-| Leen Wael Albitar | Updated the README, implemented demo sign-in and course search, and added automated tests. | 12 |
+| Leen Wael Albitar | Updated the README, implemented demo sign-in and course search, and added automated tests. | 18 |
 
 
-Counts include non-merge commits on main and the sign-in and course-search feature branch before this README update.
+Counts are unique non-merge team commits reachable from the pre-integration main and sign-in feature branch tips.

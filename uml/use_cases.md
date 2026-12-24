@@ -1,26 +1,11 @@
-# Group 04 — Use Case Diagram
+# Group 04 — Use case diagram
 
-The student is the main user of the University Course Registration System.
-The diagram shows the actions students can take during the demo semester.
+![Student use case diagram](rendered/use_cases.svg)
 
-```mermaid
-flowchart LR
-    Student["Student"]
-    subgraph System["University Course Registration System"]
-        direction TB
-        SignIn(["Sign in"])
-        Search(["Search courses and view sections"])
-        Register(["Register for a section"])
-        Drop(["Drop a section"])
-        Timetable(["View semester timetable"])
-    end
-    Student --- SignIn
-    Student --- Search
-    Student --- Register
-    Student --- Drop
-    Student --- Timetable
-```
+The Student signs in, searches courses, registers, drops sections, and views
+their timetable. Registration includes prerequisite, capacity and timetable
+validation. These three checks have their own requirement IDs.
 
-Registration and dropping are available during their respective periods.
-When a student registers, the system also checks prerequisites, available
-seats, and timetable conflicts.
+[Editable PlantUML source](use_cases.puml) ·
+[Use case descriptions](../docs/use_case_descriptions.md) ·
+[Requirements × use cases](../docs/traceability_matrix.md#functional-requirements--use-cases)

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Course catalog{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Course catalog</h2>
+  <form method="get" class="search">
+    <label>Course name or code <input name="q" value="{{ query }}"></label>
+    <button>Search</button>
+  </form>
+  {% if sections %}
+  <div class="table-wrap">
+    <table aria-label="Course sections">
+      <thead><tr>
+        <th scope="col">Code</th><th scope="col">Course</th><th scope="col">Section</th>
+        <th scope="col">Meeting time</th><th scope="col">Available seats</th><th scope="col">Action</th>
+      </tr></thead>
+      <tbody>
+      {% for section in sections %}
+        <tr>
+          <td>{{ section.code }}</td><td>{{ section.name }}</td><td>{{ section.number }}</td>
+          <td>{{ section.meetings or 'To be announced' }}</td><td>{{ section.seats }}</td>
+          <td>
+            <form method="post" action="{{ url_for('register', section_id=section.id) }}">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <input type="hidden" name="q" value="{{ query }}">
+              <button aria-label="Register for {{ section.code }} section {{ section.number }}">Register</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p>No matching courses.</p>{% endif %}
+</section>
+{% endblock %}

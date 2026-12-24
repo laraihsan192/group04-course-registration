@@ -1,0 +1,14 @@
+@startuml
+!pragma layout smetana
+title Enrollment state for one student and section
+hide empty description
+state "No active enrollment" as absent
+state "Active enrollment" as active
+[*] --> absent
+absent --> active : register [period open and all checks pass]\n/ insert row and commit
+active --> absent : planned drop [drop period open and row owned by student]\n/ delete row and commit
+note right of active
+  State is derived from the presence of an enrollment row.
+  Rejected requests leave the state unchanged.
+end note
+@enduml

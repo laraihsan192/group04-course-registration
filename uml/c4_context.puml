@@ -1,0 +1,8 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Context>
+title C4 Level 1 · System context
+Person(student, "Student", "Uses a fictional account to plan one semester")
+System(registration, "University Course Registration System", "Searches course sections and validates registration. Drop and timetable are planned.")
+Rel(student, registration, "Signs in, searches, and registers", "HTTP on localhost")
+@enduml

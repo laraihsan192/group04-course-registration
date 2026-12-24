@@ -1,0 +1,20 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Component>
+title C4 Level 3 · Registration web application
+Person(student, "Student", "Uses a fictional account")
+ContainerDb(data, "Registration store", "SQLite", "Stores catalog, students, sessions, prerequisites and enrollments")
+Container_Boundary(web, "Registration web application [Python, Flask, Jinja]") {
+    Component(routes, "Routes and sessions", "Flask · src/app.py", "Handles forms and sessions (FR-01, NFR-01)")
+    Component(ui, "Templates", "Jinja · src/templates", "Renders sign-in, catalog and registration feedback")
+    Component(rules, "Enrollment rules", "Python · src/enrollment.py", "Validates and creates enrollments (FR-03–06)")
+    Component(store, "Store", "Python · src/store.py", "Queries the catalog and manages transactions (FR-02, NFR-02)")
+}
+Rel(student, routes, "Signs in, searches, registers", "HTML forms over HTTP on localhost")
+Rel(routes, ui, "Renders pages and feedback")
+Rel(routes, rules, "Calls register inside a write transaction")
+Rel(routes, store, "Opens connections and issues reads and writes")
+Rel(routes, data, "Reads and writes session records", "SQL via sqlite3")
+Rel(rules, data, "Checks and changes enrollment records", "SQL via shared sqlite3 connection")
+Rel(store, data, "Queries catalog and manages transactions", "SQL via sqlite3")
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+title UC3 · Registration activity
+|Student|
+start
+:Find course and select section;
+:Submit Register form;
+|Registration web application|
+if (Valid form token?) then ([yes])
+  :Begin immediate write transaction;
+  if (Active session?) then ([yes])
+    if (Registration open, section exists,\nand course not already enrolled?) then ([yes])
+      :UC4 · Verify prerequisites;
+      if (Prerequisites satisfied?) then ([yes])
+        :UC5 · Check seat availability;
+        if (Seat available?) then ([yes])
+          :UC6 · Check timetable conflicts;
+          if (No overlap?) then ([yes])
+            :Insert enrollment and commit;
+            :Redirect to catalog with confirmation;
+          else ([no])
+            :Roll back and explain overlap;
+          endif
+        else ([no])
+          :Roll back and report full section;
+        endif
+      else ([no])
+        :Roll back and list missing prerequisites;
+      endif
+    else ([no])
+      :Roll back and show the rejection reason;
+    endif
+  else ([no])
+    :Redirect to sign-in without writing;
+  endif
+else ([no])
+  :Reject expired or invalid form;
+endif
+|Student|
+:Read confirmation or next action;
+stop
+@enduml
