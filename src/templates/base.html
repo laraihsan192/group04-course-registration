@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | GP04 Course Registration</title>
+</head>
+<body>
+  <header>
+    <h1>University Course Registration System</h1>
+    {% if student %}
+    <nav aria-label="Student navigation">
+      <a href="{{ url_for('catalog') }}">Course catalog</a>
+      <span>{{ student }}</span>
+      <form action="{{ url_for('sign_out') }}" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button>Sign out</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% if student %}
+    <p>Registration {{ 'open' if registration_open else 'closed' }}</p>
+    {% endif %}
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

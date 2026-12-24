@@ -2,74 +2,36 @@
 
 ## Scope and stakeholders
 
-Our website helps students put together their class timetable for the semester.
-Students can search for courses, compare sections, and register during the
-semester's registration period. If their plans change, they can drop a section
-during the allowed drop period. Their timetable shows when their enrolled
-classes meet each week.
-
-Students are the main users. The university registrar is also a stakeholder
-because accurate enrollment records and seat counts matter to the registration
-process. Our demo focuses on the student side and uses fictional student and
-course records for one semester.
+Students are the system’s direct users. They build a weekly timetable for one
+semester by finding and comparing course sections, registering, and dropping
+sections. The university registrar and instructors are stakeholders who rely on
+accurate registration records. This student-facing demo uses fictional accounts,
+courses, and enrollment records. Registration and drop are controlled by
+independent open/closed settings for the demo semester.
 
 ## Functional requirements
 
-| ID | What the website should do |
-| --- | --- |
-| FR-01 | Let students sign in with a demo account. If sign-in fails, show a clear message. |
-| FR-02 | Let students search by course name or code. For each matching course, show its sections, meeting times, and remaining seats. |
-| FR-03 | Let students register for a section during the semester's registration period if all checks pass. Confirm the enrollment and update the remaining seat count. If registration is closed, tell the student. |
-| FR-04 | Check whether the student has passed all required prerequisites. If any are missing, reject the request and tell the student which ones they still need. |
-| FR-05 | If the section has no seats left, reject the request and tell the student the section is full. |
-| FR-06 | If any of the section's meetings overlap with a class already on the student's timetable on the same day, reject the request and name the conflicting class. Back-to-back classes are allowed. |
-| FR-07 | Let students drop a section they're enrolled in during the allowed drop period. Remove it from their timetable and free one seat. If the drop period is closed, tell the student. |
-| FR-08 | Show the student's class timetable for the semester, with enrolled classes organized by day of the week and meeting time. |
+FR-01 through FR-06 describe implemented flows. FR-07 and FR-08 describe the
+planned Phase 3 flows.
+
+| ID | Requirement | Acceptance criteria | Use case |
+| --- | --- | --- | --- |
+| FR-01 | The system shall sign in students using demo accounts. | Valid credentials open the catalog with an authenticated session. Invalid credentials show a sign-in error and allow a retry. Signing out ends the session. | [UC1](use_case_descriptions.md#uc1-sign-in) |
+| FR-02 | The system shall let a signed-in student search courses by code or name. | A Unicode case-insensitive substring search shows matching sections with meeting times and available seats. An empty query shows the catalog. A query with zero matches shows an empty-result message. A section awaiting a schedule is marked “To be announced.” | [UC2](use_case_descriptions.md#uc2-search-courses) |
+| FR-03 | The system shall register a signed-in student in one section of a course when registration is open and the applicable checks pass. | A successful request saves the enrollment and shows a confirmation in the catalog. Available seats decrease by one. A closed period, unknown section, duplicate course enrollment, or failed validation produces a reason with no enrollment or seat change. | [UC3](use_case_descriptions.md#uc3-register-for-section) |
+| FR-04 | The system shall verify that the student has passed every prerequisite for the selected course. | Registration proceeds if all prerequisites are satisfied. If any are missing, the system lists their course codes and rejects registration. | [UC4](use_case_descriptions.md#uc4-verify-prerequisites), included in UC3 |
+| FR-05 | The system shall check section capacity before confirming an enrollment. | Available seats equal capacity minus preseeded sample occupancy and active demo enrollments. A section with zero available seats rejects registration with a full-section message. | [UC5](use_case_descriptions.md#uc5-check-seat-availability), included in UC3 |
+| FR-06 | The system shall reject a section whose scheduled meeting overlaps an existing meeting on the student’s timetable. | Compare scheduled times as minutes from midnight. On the same weekday, each meeting must start before the other ends for a conflict. Sections with times to be announced participate once their meetings are scheduled. The rejection names a conflicting course. Meetings that share only a boundary time are accepted. | [UC6](use_case_descriptions.md#uc6-check-timetable-conflicts), included in UC3 |
+| FR-07 | The system shall let a signed-in student drop their own enrollment when the drop period is open. | The system removes the enrollment and its meetings from the timetable, frees one seat, and confirms the drop. A closed period or absence of the student’s enrollment produces a reason with no enrollment or seat change. | [UC7](use_case_descriptions.md#uc7-drop-section) |
+| FR-08 | The system shall display the signed-in student’s current weekly timetable. | Each scheduled meeting displays its course, section, weekday, and time. Entries are ordered Sunday through Saturday, then by start time. Sections awaiting a schedule appear after scheduled meetings. A student with zero enrollments sees an empty-timetable message. | [UC8](use_case_descriptions.md#uc8-view-timetable) |
 
 ## Non-functional requirements
 
-| ID | What the system should guarantee |
-| --- | --- |
-| NFR-01 | Students can only view their own timetable and change their own enrollments. |
-| NFR-02 | If two students try to register for the last seat at the same time, at most one gets the seat. |
+| ID | Requirement | Acceptance criteria |
+| --- | --- | --- |
+| NFR-01 | The system shall isolate each student’s timetable and enrollment changes to that student’s authenticated session. | Unauthenticated attempts to view a timetable or change an enrollment cannot retrieve or change student records. A second account cannot obtain another student’s timetable, drop their enrollment, or register on their behalf by changing submitted fields. |
+| NFR-02 | The system shall maintain section capacity under concurrent enrollment requests. | Given a section with one available seat and two eligible students requesting it concurrently, one registration succeeds, the other sees a full-section rejection, and the committed enrollment count consumes exactly one seat. A rejected request leaves the enrollment and seat count unchanged. |
 
-## Use case — Register for a section
-
-**Who** — A signed-in student.
-
-**Goal** — Enroll in a section for the semester.
-
-1. The student searches for a course, picks a section, and clicks **Register**.
-2. The system checks whether the registration period is open.
-3. The system checks the student's prerequisites, the section's remaining
-   seats, and any conflicts with the student's timetable.
-4. If all checks pass, the system saves the enrollment, confirms it, and shows
-   the section on the student's timetable. The section now has one fewer seat.
-
-**If registration fails** — The system explains why the request failed.
-The student's timetable and the section's seat count stay the same.
-
-**Example** — Leen finds a Data Structures section with an open seat that fits
-her timetable. In our demo, Data Structures requires Programming I. If Leen
-hasn't passed Programming I, the website tells her she needs to pass it before
-she can register for Data Structures.
-
-## Use case — Drop a section
-
-**Who** — A signed-in student with a section on their timetable.
-
-**Goal** — Drop a section they no longer want to take.
-
-1. The student opens their timetable, selects a section, and clicks **Drop**.
-2. The system checks whether the drop period is open and whether the student
-   is still enrolled in the section.
-3. If both checks pass, the system removes the enrollment, frees one seat,
-   and shows the updated timetable.
-
-**If the drop fails** — The system explains whether the drop period is closed
-or the student is already out of the section. The timetable and seat count
-stay the same.
-
-**Example** — Leen decides to drop her Statistics section. Since the drop
-period is open and she's still enrolled, Statistics disappears from her
-timetable and one seat becomes available.
+See the [use case descriptions](use_case_descriptions.md) for scenarios and
+alternate flows, and the [traceability matrix](traceability_matrix.md) for
+design, code, and test evidence.
