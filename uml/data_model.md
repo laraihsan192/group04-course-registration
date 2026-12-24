@@ -8,5 +8,4 @@ displays the section’s capacity minus sample occupancy and active enrollments.
 
 The [editable ERD](data_model.puml) shows SQLite tables and keys. The
 [class view](rendered/class_model.svg) adds operations from the store and
-enrollment modules. The [schema](../src/store.py) is the implementation
-reference.
+enrollment modules. The working increment implements the schema in `src/store.py`.
