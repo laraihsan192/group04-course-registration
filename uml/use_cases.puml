@@ -1,0 +1,25 @@
+@startuml
+!pragma layout smetana
+title Student use cases
+left to right direction
+skinparam packageStyle rectangle
+actor Student
+rectangle "University Course Registration System" {
+  usecase "UC1 Sign In" as UC1
+  usecase "UC2 Search Courses" as UC2
+  usecase "UC3 Register for Section" as UC3
+  usecase "UC4 Verify Prerequisites" as UC4
+  usecase "UC5 Check Seat Availability" as UC5
+  usecase "UC6 Check Timetable Conflicts" as UC6
+  usecase "UC7 Drop Section" as UC7
+  usecase "UC8 View Timetable" as UC8
+}
+Student -- UC1
+Student -- UC2
+Student -- UC3
+Student -- UC7
+Student -- UC8
+UC3 ..> UC4 : <<include>>
+UC3 ..> UC5 : <<include>>
+UC3 ..> UC6 : <<include>>
+@enduml

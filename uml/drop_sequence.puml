@@ -1,0 +1,38 @@
+@startuml
+title UC7 · Planned drop flow
+actor Student
+boundary "Browser" as browser
+control "Flask routes\nsrc/app.py" as routes
+participant "store\nsrc/store.py" as store
+control "enrollment\nsrc/enrollment.py" as rules
+database "Registration store\nSQLite" as db
+Student -> browser : Click Drop on own timetable
+browser -> routes : POST /drop/{section_id} (form token)
+alt Invalid form token
+  routes --> browser : 400 Invalid form
+else Valid form token
+  routes -> store : write(connection)
+  store -> db : BEGIN IMMEDIATE
+  routes -> db : Read active login_session
+  alt Session missing or expired
+    store -> db : End transaction without a write
+    routes --> browser : 303 Sign-in
+  else Active session
+    routes -> rules : drop(connection, student, section_id, drop_open)
+    alt Drop period closed
+      rules --> routes : EnrollmentRejected(reason)
+      store -> db : ROLLBACK
+    else Drop period open
+      rules -> db : DELETE scoped by student and section
+      alt No row removed
+        rules --> routes : EnrollmentRejected(reason)
+        store -> db : ROLLBACK
+      else One row removed
+        rules --> routes : Return
+        store -> db : COMMIT
+      end
+    end
+    routes --> browser : 303 Timetable with feedback
+  end
+end
+@enduml

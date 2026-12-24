@@ -1,85 +1,53 @@
-# Group 04 — System Architecture
+# Group 04 — System architecture
 
-Our system is a website where students can search for courses, register for
-sections, drop sections, and view their semester timetable. The demo covers
-one semester and uses fictional student and course records.
+The target demo lets a student sign in, search courses and register through
+a browser. The system design also includes later drop and timetable flows. Flask handles HTTP requests and renders
+Jinja templates. A local SQLite database stores the fictional catalog,
+student sessions, prerequisites and active enrollments for one demo semester.
+Demo sign-in is local. It has no dependency on the university’s identity service.
 
-## C4 Level 1 — System Context
+## Architecture views
 
-This diagram shows who uses the system and what they use it for.
+| View | What it explains | Editable | Render |
+| --- | --- | --- | --- |
+| C4 Level 1 | The Student’s relationship to the registration system | [PlantUML](../uml/c4_context.puml) | [SVG](../uml/rendered/c4_context.svg) |
+| C4 Level 2 | The Flask/Jinja server and SQLite store inside the system boundary | [PlantUML](../uml/c4_container.puml) | [SVG](../uml/rendered/c4_container.svg) |
+| Component view | How the server’s routes, templates, enrollment rules, and data access collaborate | [PlantUML](../uml/component_app.puml) | [SVG](../uml/rendered/component_app.svg) |
+| Deployment | The browser and Flask process share one demo machine and use localhost HTTP | [PlantUML](../uml/deployment.puml) | [SVG](../uml/rendered/deployment.svg) |
 
-```mermaid
-flowchart LR
-    Student["Student"]
-    System["University Course Registration System"]
-    Student -->|"Searches, registers, drops sections, and views timetable"| System
+The browser runs on the student’s computer and displays server-rendered HTML.
+The registrar and instructors are stakeholders. The current demo exposes its
+flows to the Student actor.
+
+## Interaction, structure and behavior
+
+| View | What it explains | Editable | Render |
+| --- | --- | --- | --- |
+| Use cases | Student goals and included registration checks | [PlantUML](../uml/use_cases.puml) | [SVG](../uml/rendered/use_cases.svg) |
+| Registration sequence | HTTP form, session, validation order and SQLite transaction | [PlantUML](../uml/registration_sequence.puml) | [SVG](../uml/rendered/registration_sequence.svg) |
+| Registration activity | Student and system actions, guards and rejection paths | [PlantUML](../uml/registration_activity.puml) | [SVG](../uml/rendered/registration_activity.svg) |
+| Drop sequence | Planned ownership and period checks and transactional removal | [PlantUML](../uml/drop_sequence.puml) | [SVG](../uml/rendered/drop_sequence.svg) |
+| Enrollment state | State derived from an enrollment row, with a planned drop transition | [PlantUML](../uml/enrollment_state.puml) | [SVG](../uml/rendered/enrollment_state.svg) |
+| Class and module model | Domain attributes and multiplicities, plus the implementing Python module operations | [PlantUML](../uml/class_model.puml) | [SVG](../uml/rendered/class_model.svg) |
+| SQLite data model | Persisted tables, keys and relationships | [PlantUML](../uml/data_model.puml) | [SVG](../uml/rendered/data_model.svg) |
+
+## Component responsibilities
+
+- The routes in `src/app.py` verify form tokens, check session expiry, dispatch
+  student requests, and render or redirect. Sessions use an HTTP-only,
+  SameSite=Strict cookie with a one-hour server-side record. Logout revokes the
+  record.
+- The rules in `src/enrollment.py` check the active period, duplicate
+  enrollment, prerequisites, capacity and timetable conflicts before inserting.
+- The store in `src/store.py` manages SQLite connections and translates enrollment
+  records into catalog availability. A write transaction
+  acquires the database writer lock before the session and enrollment checks.
+  Available seats are computed from capacity, the preseeded baseline occupancy,
+  and active enrollments. There is no independently updated seat counter.
+- The templates in `src/templates/` show demo sign-in, the catalog, and registration feedback.
+
+Render from the repository root with PlantUML 1.2026.1 and its bundled C4 library.
+
+```sh
+plantuml -failfast2 -tsvg -o rendered uml/*.puml
 ```
-
-## C4 Level 2 — Containers
-
-Students open the web application in a browser. The application handles their
-requests and uses a database to store accounts, course sections, meeting
-times, prerequisites, enrollments, and registration and drop periods.
-
-```mermaid
-flowchart LR
-    Student["Student"]
-    subgraph System["University Course Registration System"]
-        Web["Web application"]
-        DB[("Database")]
-    end
-    Student -->|"Uses through a browser"| Web
-    Web -->|"Reads and writes records"| DB
-```
-
-## Component Diagram — Inside the Web Application
-
-The web pages pass each request to the part of the application that handles it.
-
-```mermaid
-flowchart TD
-    subgraph Web["Web application"]
-        Pages["Web pages and request handlers"]
-        Accounts["Accounts"]
-        Catalog["Course catalog"]
-        Enrollment["Enrollment"]
-        Timetable["Timetable"]
-        Pages -->|"Sign in"| Accounts
-        Pages -->|"Search"| Catalog
-        Pages -->|"Register or drop"| Enrollment
-        Pages -->|"View classes"| Timetable
-    end
-    DB[("Database")]
-    Accounts -->|"Reads accounts"| DB
-    Catalog -->|"Reads course and section details"| DB
-    Enrollment -->|"Checks rules and updates enrollments"| DB
-    Timetable -->|"Reads enrollments and meeting times"| DB
-```
-
-| Component | What it does | Requirements |
-| --- | --- | --- |
-| Accounts | Lets students sign in with demo accounts. | FR-01 |
-| Course catalog | Finds courses by name or code and shows their sections, meeting times, and available seats. | FR-02 |
-| Enrollment | Checks registration and drop periods and updates the signed-in student's enrollments when the applicable rules pass. | FR-03–07, NFR-01, NFR-02 |
-| Timetable | Shows the signed-in student's enrolled classes by day and time. | FR-08, NFR-01 |
-
-For example, when Leen clicks **Register**, the Enrollment component checks
-whether registration is open, whether she has passed the prerequisites,
-whether a seat is available, and whether the section overlaps with another
-class. If the checks pass, the system saves the enrollment and the section
-appears on her timetable.
-
-## First Design Checkpoint
-
-The first increment, `v0.1.0-design`, focuses on demo sign-in and course
-search. The diagrams also show where registration, dropping sections, and
-the timetable will fit in later increments.
-
-### Sign-in and course search flows
-
-- **FR-01 · Sign-in** — Leen enters her demo account details. If they’re
-  correct, the website opens the course catalog. If sign-in fails, it
-  shows a message and lets her try again.
-- **FR-02 · Course search** — Leen searches by course name or code. The
-  catalog shows matching sections, meeting times, and available seats.
-  If nothing matches, it shows a message.

@@ -32,11 +32,13 @@ student records.
 - The demo covers one semester and uses fictional student and course records.
 - Students register during the semester's registration period and can drop
   sections during the allowed drop period. The weekly timetable shows when
-  their enrolled classes meet each week.
+  their enrolled classes meet each week. The demo configures the two periods
+  independently as open or closed.
 - Students sign in using demo accounts. Their completed courses are already
   recorded in the system.
 - A course can have multiple sections with different meeting times and
-  capacities. A student registers for a specific section.
+  capacities. A student can hold one active section per course. A section
+  awaiting a meeting schedule remains visible in the catalog and timetable.
 - Students must have passed all listed prerequisites before they can register.
 - Back-to-back classes are allowed. A timetable conflict occurs when two
   meetings overlap on the same day.

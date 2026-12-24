@@ -1,0 +1,66 @@
+@startuml
+!pragma layout smetana
+title Domain model and implementing modules
+hide circle
+skinparam classAttributeIconSize 0
+class Student <<table>> {
+  +username: Text [PK]
+  -password_hash: Text
+}
+class LoginSession <<table>> {
+  -token: Text [PK]
+  +student: Text [FK]
+  +expires: Integer
+}
+class Course <<table>> {
+  +code: Text [PK]
+  +name: Text
+}
+class Section <<table>> {
+  +id: Integer [PK]
+  +code: Text [FK]
+  +number: Text
+  +capacity: Integer
+  +sample_enrolled: Integer
+}
+class MeetingTime <<table>> {
+  +id: Integer [PK]
+  +section_id: Integer [FK]
+  +day: Text
+  +start_time: HH:MM
+  +end_time: HH:MM
+}
+class Enrollment <<table>> {
+  +student: Text [PK, FK]
+  +section_id: Integer [PK, FK]
+}
+class PassedCourse <<table>> {
+  +student: Text [PK, FK]
+  +code: Text [PK, FK]
+}
+class Prerequisite <<table>> {
+  +code: Text [PK, FK]
+  +required_code: Text [PK, FK]
+}
+class "enrollment" as rules <<module>> {
+  +register(connection, student, section_id, registration_open)
+  +verify_prerequisites(connection, student, course)
+  +check_seats(connection, section_id)
+  +check_conflicts(connection, student, section_id)
+}
+class "store" as store <<module>> {
+  +write(connection)
+  +search(connection, query)
+}
+Student "1" -- "0..*" Enrollment
+Section "1" -- "0..*" Enrollment
+Course "1" -- "0..*" Section
+Section "1" *-- "0..*" MeetingTime
+Student "1" -- "0..*" LoginSession
+Student "1" -- "0..*" PassedCourse
+Course "1" -- "0..*" PassedCourse
+Course "1" -- "0..*" Prerequisite : target course
+Course "1" -- "0..*" Prerequisite : required course
+rules ..> Enrollment : inserts
+store ..> Enrollment : reads
+@enduml

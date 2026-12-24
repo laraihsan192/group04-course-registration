@@ -1,0 +1,12 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Container>
+title C4 Level 2 · Containers
+Person(student, "Student", "Uses a fictional account")
+System_Boundary(registration, "University Course Registration System") {
+    Container(web, "Registration web application", "Python, Flask, Jinja", "Renders pages and applies registration rules")
+    ContainerDb(data, "Registration store", "SQLite", "Stores catalog, students, sessions, prerequisites and enrollments")
+}
+Rel(student, web, "Uses through a web browser", "HTML forms over HTTP on localhost")
+Rel(web, data, "Reads and writes registration records", "SQL via sqlite3")
+@enduml

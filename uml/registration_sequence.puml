@@ -1,0 +1,49 @@
+@startuml
+title UC3 · Register for a section
+actor Student
+boundary "Browser" as browser
+control "Flask routes\nsrc/app.py" as routes
+participant "store\nsrc/store.py" as store
+control "enrollment\nsrc/enrollment.py" as rules
+database "Registration store\nSQLite" as db
+Student -> browser : Click Register
+browser -> routes : POST /register/{section_id} (form token)
+activate routes
+alt Invalid form token
+  routes --> browser : 400 Invalid form
+else Valid form token
+  routes -> store : write(connection)
+  store -> db : BEGIN IMMEDIATE
+  routes -> db : Read active login_session
+  alt Session missing or expired
+    store -> db : End transaction without a write
+    routes --> browser : 303 Sign-in
+  else Active session
+    routes -> rules : register(connection, student, section_id, registration_open)
+    activate rules
+    rules -> rules : Check period, section and duplicate course
+    opt Period, section, and duplicate checks passed
+      rules -> rules : verify_prerequisites() · UC4
+    end
+    opt All earlier checks passed
+      rules -> rules : check_seats() · UC5
+    end
+    opt All earlier checks passed
+      rules -> rules : check_conflicts() · UC6
+    end
+    alt Rejected
+      rules --> routes : EnrollmentRejected(reason)
+      store -> db : ROLLBACK
+      routes --> browser : 303 Catalog with reason
+    else Accepted
+      rules -> db : INSERT enrollment
+      rules --> routes : Return
+      store -> db : COMMIT
+      routes --> browser : 303 Catalog with confirmation
+    end
+    deactivate rules
+  end
+end
+deactivate routes
+browser --> Student : Display destination and feedback
+@enduml
