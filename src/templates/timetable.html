@@ -2,10 +2,28 @@
 {% block title %}My timetable{% endblock %}
 {% block content %}
 <section>
-  <h2>My weekly timetable</h2>
+  <h1>My weekly timetable</h1>
   {% if meetings %}
-  <div style="overflow-x: auto">
-    <table aria-label="Weekly meetings">
+  {% if week %}
+  <div class="week" style="--days: {{ week.days|length }}" aria-hidden="true">
+    <div></div>{% for day in week.days %}<h3>{{ day.name }}</h3>{% endfor %}
+    <div class="track" style="height: {{ week.height }}px; background: none">
+      {% for hour in week.hours %}<span class="hour" style="top: {{ loop.index0 * 72 }}px">{{ '%02d:00' % hour }}</span>{% endfor %}
+    </div>
+    {% for day in week.days %}
+    <div class="track" style="height: {{ week.height }}px">
+      {% for block in day.blocks %}
+      <div class="class" style="top: {{ block.top }}px; height: {{ block.height }}px">
+        <strong>{{ block.code }} · {{ block.number }}</strong>{{ block.start }}–{{ block.end }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <h2>Enrolled sections</h2>
+  <div>
+    <table class="list" aria-label="Weekly meetings">
       <thead><tr>
         <th scope="col">Day</th><th scope="col">Time</th><th scope="col">Course</th>
         <th scope="col">Section</th><th scope="col">Action</th>
@@ -20,7 +38,7 @@
             {% if meeting.first_meeting %}
             <form method="post" action="{{ url_for('drop', section_id=meeting.id) }}">
               <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-              <button aria-label="Drop {{ meeting.code }} section {{ meeting.number }}">Drop</button>
+              <button class="drop" aria-label="Drop {{ meeting.code }} section {{ meeting.number }}">Drop</button>
             </form>
             {% endif %}
           </td>
@@ -29,6 +47,6 @@
       </tbody>
     </table>
   </div>
-  {% else %}<p>You have no enrolled classes.</p>{% endif %}
+  {% else %}<div class="empty"><p>You have no enrolled classes.</p><a href="{{ url_for('catalog') }}">Find a course</a></div>{% endif %}
 </section>
 {% endblock %}

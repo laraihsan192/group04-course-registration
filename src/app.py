@@ -24,6 +24,31 @@ def environment_flag(name, default):
     return value == "1"
 
 
+def week_grid(meetings):
+    """Lay out scheduled meetings in pixels (72 per hour) for the weekly view."""
+    order = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+    timed = [m for m in meetings if m["day"] in order]
+    if not timed:
+        return None
+    first = min(m["start_minute"] for m in timed) // 60
+    last = -(-max(store.meeting_minutes(m["end_time"]) for m in timed) // 60)
+    days = []
+    for index, name in enumerate(order):
+        blocks = [
+            {
+                "code": m["code"], "number": m["number"],
+                "start": m["start_time"], "end": m["end_time"],
+                "top": (m["start_minute"] - first * 60) * 6 // 5,
+                "height": (store.meeting_minutes(m["end_time"]) - m["start_minute"]) * 6 // 5,
+            }
+            for m in timed if m["day"] == name
+        ]
+        # Sunday to Thursday always show; Friday and Saturday only when used.
+        if index < 5 or blocks:
+            days.append({"name": name, "blocks": blocks})
+    return {"days": days, "hours": range(first, last + 1), "height": (last - first) * 72}
+
+
 def create_app(database=None, *, registration_open=None, drop_open=None):
     app = Flask(__name__)
     app.config.update(
@@ -148,7 +173,8 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
             if student is None:
                 return redirect(url_for("sign_in"))
             meetings = store.timetable(connection, student)
-        return render_template("timetable.html", student=student, meetings=meetings)
+        return render_template("timetable.html", student=student, meetings=meetings,
+                               week=week_grid(meetings))
 
     @app.post("/register/<int:section_id>")
     def register(section_id):

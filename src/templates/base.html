@@ -4,15 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} | GP04 Course Registration</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header>
-    <h1>University Course Registration System</h1>
+    <p class="brand">University Course Registration System</p>
     {% if student %}
     <nav aria-label="Student navigation">
-      <a href="{{ url_for('catalog') }}">Course catalog</a>
-      <a href="{{ url_for('timetable') }}">My timetable</a>
-      <span>{{ student }}</span>
+      <a href="{{ url_for('catalog') }}"{% if request.endpoint == 'catalog' %} aria-current="page"{% endif %}>Course catalog</a>
+      <a href="{{ url_for('timetable') }}"{% if request.endpoint == 'timetable' %} aria-current="page"{% endif %}>My timetable</a>
+      <span>Signed in as {{ student }}</span>
       <form action="{{ url_for('sign_out') }}" method="post">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
         <button>Sign out</button>
@@ -20,9 +22,9 @@
     </nav>
     {% endif %}
   </header>
-  <main>
+  <main id="main">
     {% if student %}
-    <p>Registration {{ 'open' if registration_open else 'closed' }} · Drop {{ 'open' if drop_open else 'closed' }}</p>
+    <p class="periods">Registration {{ 'open' if registration_open else 'closed' }} · Drop {{ 'open' if drop_open else 'closed' }}</p>
     {% endif %}
     {% for category, message in get_flashed_messages(with_categories=true) %}
     <p class="{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>

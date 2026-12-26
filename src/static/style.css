@@ -1,0 +1,46 @@
+:root{--ink:#17324d;--muted:#526477;--page:#f3f5f8;--card:#fff;--line:#d5dde6;--accent:#0f6468;--danger:#9b2c1f;--ok:#1d6540}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid #b86e00;outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:2}
+header{background:var(--ink);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.brand{font-weight:700;margin:0;font-size:1.05rem}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+nav a{color:#fff;padding:6px 2px}nav a[aria-current]{border-bottom:3px solid #7fd6d0}
+nav form{margin:0}nav button{background:transparent;border-color:#fff}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.7rem;margin:0 0 16px}h2{font-size:1.15rem;margin:28px 0 10px}
+label{display:block;font-weight:600}
+input{display:block;width:100%;font:inherit;padding:10px;border:1px solid #6c7f92;border-radius:6px;margin-top:4px}
+button{font:inherit;font-weight:600;min-height:42px;padding:8px 16px;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:6px;cursor:pointer}
+button.drop{background:#fff;color:var(--danger);border-color:var(--danger)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+.sign-in{max-width:420px;margin:24px auto}.sign-in label{margin-bottom:14px}.sign-in button{width:100%}
+.search{display:flex;gap:10px;align-items:end;margin-bottom:16px}.search label{flex:1;max-width:460px}
+.periods{color:var(--muted);margin:0 0 16px}
+.success,.error{padding:12px 14px;border-radius:6px;border-left:6px solid;margin:0 0 16px}
+.success{background:#e5f4ea;color:var(--ok)}.error{background:#fbeae7;color:var(--danger)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:#e9eef4}td form{margin:0}
+.tag{display:inline-block;font-weight:700;color:var(--danger);margin-right:8px}
+.empty{background:var(--card);border:1px dashed #8798aa;border-radius:10px;padding:24px;text-align:center}
+.week{display:grid;grid-template-columns:52px repeat(var(--days),minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 8px 14px;column-gap:4px}
+.week h3{font-size:.95rem;margin:0 0 12px;text-align:center}
+.track{position:relative;background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 72px)}
+.hour{position:absolute;right:4px;transform:translateY(-50%);font-size:.75rem;color:var(--muted)}
+.class{position:absolute;left:1px;right:1px;overflow:hidden;background:#dcefee;border:1px solid var(--accent);border-left-width:5px;border-radius:5px;padding:2px 6px;font-size:.8rem;line-height:1.25}
+.class strong{display:block}
+@media(max-width:700px){
+ .week{display:none}
+ .search{flex-direction:column;align-items:stretch}.search label{max-width:none}
+ table,tbody,tr,td{display:block;width:100%}table{border:0;background:none}
+ thead{position:absolute;left:-999px}
+ tr{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:12px;padding:6px 0}
+ td{border:0;padding:3px 12px;display:flex;gap:12px}
+ td::before{content:var(--label);flex:0 0 7.5em;color:var(--muted);font-weight:600}
+ td:empty{display:none}
+ .catalog td:nth-child(1){--label:"Code"}.catalog td:nth-child(2){--label:"Course"}.catalog td:nth-child(3){--label:"Section"}.catalog td:nth-child(4){--label:"Meets"}.catalog td:nth-child(5){--label:"Seats left"}
+ .list td:nth-child(1){--label:"Day"}.list td:nth-child(2){--label:"Time"}.list td:nth-child(3){--label:"Course"}.list td:nth-child(4){--label:"Section"}
+}
