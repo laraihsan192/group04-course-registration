@@ -11,8 +11,8 @@ independent open/closed settings for the demo semester.
 
 ## Functional requirements
 
-FR-01 through FR-06 describe implemented flows. FR-07 and FR-08 describe the
-planned Phase 3 flows.
+FR-01 through FR-08 describe implemented flows on the Phase 3 branch. The
+incremental development plan records their review and version checkpoints.
 
 | ID | Requirement | Acceptance criteria | Use case |
 | --- | --- | --- | --- |

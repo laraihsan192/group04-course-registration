@@ -66,3 +66,14 @@ def register(connection, student, section_id, registration_open):
     check_seats(connection, section_id)
     check_conflicts(connection, student, section_id)
     connection.execute("INSERT INTO enrollment VALUES (?, ?)", (student, section_id))
+
+
+def drop(connection, student, section_id, drop_open):
+    if not drop_open:
+        raise EnrollmentRejected("Drop period is closed.")
+    deleted = connection.execute(
+        "DELETE FROM enrollment WHERE student = ? AND section_id = ?",
+        (student, section_id),
+    )
+    if not deleted.rowcount:
+        raise EnrollmentRejected("You are not enrolled in this section.")

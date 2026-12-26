@@ -44,6 +44,7 @@ class Prerequisite <<table>> {
 }
 class "enrollment" as rules <<module>> {
   +register(connection, student, section_id, registration_open)
+  +drop(connection, student, section_id, drop_open)
   +verify_prerequisites(connection, student, course)
   +check_seats(connection, section_id)
   +check_conflicts(connection, student, section_id)
@@ -51,6 +52,7 @@ class "enrollment" as rules <<module>> {
 class "store" as store <<module>> {
   +write(connection)
   +search(connection, query)
+  +timetable(connection, student)
 }
 Student "1" -- "0..*" Enrollment
 Section "1" -- "0..*" Enrollment
@@ -61,6 +63,6 @@ Student "1" -- "0..*" PassedCourse
 Course "1" -- "0..*" PassedCourse
 Course "1" -- "0..*" Prerequisite : target course
 Course "1" -- "0..*" Prerequisite : required course
-rules ..> Enrollment : inserts
+rules ..> Enrollment : inserts or removes
 store ..> Enrollment : reads
 @enduml

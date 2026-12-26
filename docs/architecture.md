@@ -1,7 +1,7 @@
 # Group 04 — System architecture
 
-The student uses a browser to sign in, search courses and register. The Phase 1
-model includes planned drop and timetable flows. Flask handles HTTP requests and renders
+The student uses a browser to sign in, search courses, register, view their
+weekly timetable, and drop a section. Flask handles HTTP requests and renders
 Jinja templates. A local SQLite database stores the fictional catalog,
 student sessions, prerequisites and active enrollments for one demo semester.
 Demo sign-in is local. It has no dependency on the university’s identity service.
@@ -36,14 +36,17 @@ flows to the Student actor.
   record.
 - [Enrollment rules](../src/enrollment.py) check the active period, duplicate
   enrollment, prerequisites, capacity and timetable conflicts before inserting.
+  Drops apply only to the signed-in student’s enrollment while the drop period is open.
 - [Store](../src/store.py) manages SQLite connections and translates enrollment
   records into catalog availability. A write transaction
   acquires the database writer lock before the session and enrollment checks.
   Available seats are computed from capacity, the preseeded baseline occupancy,
   and active enrollments. There is no independently updated seat counter. The
   store normalizes legacy meeting times at startup. Catalog matching uses Unicode
-  case folding and overlap checks compare numeric clock times.
-- [Templates](../src/templates/) show demo sign-in, the catalog, and registration feedback.
+  case folding and overlap checks compare numeric clock times. The timetable
+  query filters by signed-in student, sorts by weekday and start time, and
+  retains sections with times to be announced.
+- [Templates](../src/templates/) show demo sign-in, the catalog, and the timetable with enrollment feedback.
 
 Render from the repository root with PlantUML 1.2026.1 and its bundled C4 library.
 

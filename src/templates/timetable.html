@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My timetable{% endblock %}
+{% block content %}
+<section>
+  <h2>My weekly timetable</h2>
+  {% if meetings %}
+  <div style="overflow-x: auto">
+    <table aria-label="Weekly meetings">
+      <thead><tr>
+        <th scope="col">Day</th><th scope="col">Time</th><th scope="col">Course</th>
+        <th scope="col">Section</th><th scope="col">Action</th>
+      </tr></thead>
+      <tbody>
+      {% for meeting in meetings %}
+        <tr>
+          <td>{{ meeting.day or 'To be announced' }}</td>
+          <td>{% if meeting.start_time %}{{ meeting.start_time }}–{{ meeting.end_time }}{% endif %}</td>
+          <td>{{ meeting.code }} · {{ meeting.name }}</td><td>{{ meeting.number }}</td>
+          <td>
+            {% if meeting.first_meeting %}
+            <form method="post" action="{{ url_for('drop', section_id=meeting.id) }}">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <button aria-label="Drop {{ meeting.code }} section {{ meeting.number }}">Drop</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p>You have no enrolled classes.</p>{% endif %}
+</section>
+{% endblock %}

@@ -102,8 +102,6 @@ and rejects registration.
 
 ## UC7 Drop Section
 
-*Planned Phase 3 flow.*
-
 - **Primary actor** — Student. **Requirements** — FR-07 and NFR-01.
 - **Precondition** — The student is signed in and has selected a section on their timetable.
 - **Trigger** — The student clicks Drop.
@@ -119,8 +117,6 @@ sign-in. 2b. A closed period produces a rejection. 3a. If the selected
 enrollment is absent, the system reports it and changes no records.
 
 ## UC8 View Timetable
-
-*Planned Phase 3 flow.*
 
 - **Primary actor** — Student. **Requirements** — FR-08 and NFR-01.
 - **Precondition** — The student has an active session.
