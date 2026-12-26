@@ -13,10 +13,10 @@
 
 ## Project overview
 
-Students can sign in, search the course catalog, compare sections and register.
-Before adding an enrollment, the app checks prerequisites, seat availability
-and timetable conflicts. The demo uses fictional records and a configurable
-registration period. The design includes the planned timetable and drop flows.
+Students can sign in, search the course catalog, compare sections, register,
+view their weekly timetable, and drop sections. Registration checks prerequisites,
+seat availability, and timetable conflicts. The demo uses fictional records and
+separate registration and drop periods.
 
 ## Run locally
 
@@ -41,11 +41,19 @@ environment with `.venv\Scripts\Activate.ps1`.
 Search for CS201 by code or “Data Structures” by title. Section 01 has
 available seats and Section 02 is full. After enrolling in CS201 Section 01, AI301 Section 01 is rejected for overlap
 and CS220 Section 01 is accepted because it starts exactly when CS201 ends.
+Open **My timetable** to see the enrolled meetings. Dropping a section there
+removes its meetings and frees a seat in the catalog.
 
 The default demo database is `instance/catalog.sqlite3`. Set `COURSE_DB`
-to a new file path for a clean demo. Set `COURSE_REGISTRATION_OPEN=0` before
-starting Flask to exercise the closed registration period. Registration
-defaults to open. The sample accounts use local demo authentication.
+to a new file path for a clean demo. Set `COURSE_REGISTRATION_OPEN=0` or
+`COURSE_DROP_OPEN=0` before starting Flask to close either period. Both periods
+default to open. The sample accounts use local demo authentication.
+
+## Testing and evaluation
+
+The testing and evaluation agent runs the automated suite and summarizes the
+results. The team reviews the results and walks through the main flows in a
+browser before merging.
 
 ```sh
 python -m unittest discover -s tests -v

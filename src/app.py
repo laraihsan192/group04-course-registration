@@ -24,7 +24,7 @@ def environment_flag(name, default):
     return value == "1"
 
 
-def create_app(database=None, *, registration_open=None):
+def create_app(database=None, *, registration_open=None, drop_open=None):
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=os.environ.get("COURSE_APP_SECRET") or secrets.token_hex(32),
@@ -38,6 +38,8 @@ def create_app(database=None, *, registration_open=None):
     )
     if registration_open is None:
         registration_open = environment_flag("COURSE_REGISTRATION_OPEN", True)
+    if drop_open is None:
+        drop_open = environment_flag("COURSE_DROP_OPEN", True)
     database = database or os.environ.get("COURSE_DB") or Path(app.instance_path) / "catalog.sqlite3"
     Path(database).parent.mkdir(parents=True, exist_ok=True)
     store.initialize(database)
@@ -64,6 +66,7 @@ def create_app(database=None, *, registration_open=None):
         return {
             "csrf_token": csrf_token,
             "registration_open": registration_open,
+            "drop_open": drop_open,
         }
 
     @app.before_request
@@ -138,8 +141,30 @@ def create_app(database=None, *, registration_open=None):
             sections = store.search(connection, query)
         return render_template("catalog.html", student=student, query=query, sections=sections)
 
+    @app.get("/timetable")
+    def timetable():
+        with store.connect(database) as connection:
+            student = current_student(connection)
+            if student is None:
+                return redirect(url_for("sign_in"))
+            meetings = store.timetable(connection, student)
+        return render_template("timetable.html", student=student, meetings=meetings)
+
     @app.post("/register/<int:section_id>")
     def register(section_id):
+        return change_enrollment(
+            section_id, enrollment.register, registration_open,
+            "Registration successful.", url_for("catalog", q=request.form.get("q", "")),
+        )
+
+    @app.post("/drop/<int:section_id>")
+    def drop(section_id):
+        return change_enrollment(
+            section_id, enrollment.drop, drop_open,
+            "Section dropped successfully.", url_for("timetable"),
+        )
+
+    def change_enrollment(section_id, operation, period_open, success_message, destination):
         if section_id > SQLITE_MAX_ID:
             abort(404)
         try:
@@ -147,11 +172,11 @@ def create_app(database=None, *, registration_open=None):
                 student = current_student(connection)
                 if student is None:
                     return redirect(url_for("sign_in"), code=303)
-                enrollment.register(connection, student, section_id, registration_open)
+                operation(connection, student, section_id, period_open)
         except enrollment.EnrollmentRejected as error:
             flash(str(error), "error")
         else:
-            flash("Registration successful.", "success")
-        return redirect(url_for("catalog", q=request.form.get("q", "")), code=303)
+            flash(success_message, "success")
+        return redirect(destination, code=303)
 
     return app

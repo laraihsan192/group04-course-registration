@@ -4,7 +4,7 @@
 title C4 Level 2 · Containers
 Person(student, "Student", "Uses a fictional account")
 System_Boundary(registration, "University Course Registration System") {
-    Container(web, "Registration web application", "Python, Flask, Jinja", "Renders pages and applies registration rules")
+    Container(web, "Registration web application", "Python, Flask, Jinja", "Renders catalog and timetable pages and applies registration and drop rules")
     ContainerDb(data, "Registration store", "SQLite", "Stores catalog, students, sessions, prerequisites and enrollments")
 }
 Rel(student, web, "Uses through a web browser", "HTML forms over HTTP on localhost")

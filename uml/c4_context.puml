@@ -3,6 +3,6 @@
 !include <C4/C4_Context>
 title C4 Level 1 · System context
 Person(student, "Student", "Uses a fictional account to plan one semester")
-System(registration, "University Course Registration System", "Searches course sections and validates registration. Drop and timetable are planned.")
-Rel(student, registration, "Signs in, searches, and registers", "HTTP on localhost")
+System(registration, "University Course Registration System", "Shows course sections and weekly timetables, and manages enrollments.")
+Rel(student, registration, "Signs in, searches, registers, views the timetable, and drops sections", "HTTP on localhost")
 @enduml

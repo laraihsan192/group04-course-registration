@@ -1,3 +1,4 @@
+import re
 import sqlite3
 import tempfile
 import unittest
@@ -25,8 +26,8 @@ class EnrollmentTests(unittest.TestCase):
         self.assertEqual(sign_in(client, username, "demo-student" if username == "leen" else "demo123").status_code, 302)
         return client
 
-    def action(self, client, path, **fields):
-        token = csrf(client.get("/catalog"))
+    def action(self, client, path, *, form_page="/catalog", **fields):
+        token = csrf(client.get(form_page))
         return client.post(path, data={"csrf": token, **fields}, follow_redirects=True)
 
     def records(self):
@@ -130,6 +131,74 @@ class EnrollmentTests(unittest.TestCase):
         self.assertIn(b"LAB210", page)
         self.assertEqual(self.records(), [("leen", 8)])
 
+    def test_timetable_orders_meetings_and_lists_unscheduled_sections_last(self):
+        with store.connect(self.database) as connection:
+            connection.execute("INSERT INTO course VALUES ('LAB210', 'Project Lab')")
+            connection.execute("INSERT INTO section VALUES (8, 'LAB210', '01', 10, 0)")
+        client = self.student()
+        for section in (8, 7, 1):
+            response = self.action(client, f"/register/{section}")
+            self.assertIn(b"Registration successful.", response.data)
+        page = client.get("/timetable").get_data(as_text=True)
+        meetings = re.findall(r"<td>(Sunday|Tuesday)</td>\s*<td>([^<]+)</td>", page)
+        self.assertEqual(meetings, [
+            ("Sunday", "10:00–11:15"), ("Sunday", "11:15–12:30"),
+            ("Tuesday", "10:00–11:15"), ("Tuesday", "11:15–12:30"),
+        ])
+        self.assertGreater(page.index("To be announced"), page.rindex("11:15–12:30"))
+        self.assertEqual(page.count('aria-label="Drop CS201 section 01"'), 1)
+        self.assertIn('aria-label="Drop LAB210 section 01"', page)
+
+    def test_drop_clears_the_timetable_and_releases_one_seat(self):
+        client = self.student()
+        self.action(client, "/register/1")
+        self.assertIn(b"Data Structures", client.get("/timetable").data)
+        dropped = self.action(client, "/drop/1", form_page="/timetable").data
+        self.assertIn(b"Section dropped successfully.", dropped)
+        self.assertIn(b"You have no enrolled classes.", dropped)
+        self.assertNotIn(b"Data Structures", dropped)
+        self.assertEqual((self.records(), self.seats(1)), ([], 8))
+        repeated = self.action(client, "/drop/1", form_page="/timetable").data
+        self.assertIn(b"You are not enrolled in this section.", repeated)
+        self.assertEqual((self.records(), self.seats(1)), ([], 8))
+
+    def test_registration_and_drop_periods_are_independent(self):
+        drop_closed = create_app(self.database, registration_open=True, drop_open=False)
+        client = drop_closed.test_client()
+        sign_in(client)
+        self.assertIn(b"Registration successful.", self.action(client, "/register/1").data)
+        denied = self.action(client, "/drop/1", form_page="/timetable").data
+        self.assertIn(b"Drop period is closed.", denied)
+        self.assertEqual((self.records(), self.seats(1)), ([("leen", 1)], 7))
+
+        registration_closed = create_app(self.database, registration_open=False, drop_open=True)
+        client = registration_closed.test_client()
+        sign_in(client)
+        dropped = self.action(client, "/drop/1", form_page="/timetable").data
+        self.assertIn(b"Section dropped successfully.", dropped)
+        self.assertEqual((self.records(), self.seats(1)), ([], 8))
+
+    def test_timetable_and_drop_are_scoped_to_the_signed_in_student(self):
+        first = self.student()
+        second = self.student("S1002")
+        self.action(first, "/register/1")
+        self.action(second, "/register/3")
+        own = second.get("/timetable?student=leen").data
+        self.assertIn(b"Programming I", own)
+        self.assertNotIn(b"Data Structures", own)
+        denied = self.action(second, "/drop/1", form_page="/timetable", student="leen").data
+        self.assertIn(b"You are not enrolled in this section.", denied)
+        self.assertEqual(self.records(), [("S1002", 3), ("leen", 1)])
+
+    def test_concurrent_drops_release_only_one_seat(self):
+        first, second = self.student(), self.student()
+        self.action(first, "/register/5")
+        self.assertEqual(self.seats(5), 0)
+        results = self.race((first, "/drop/5"), (second, "/drop/5"))
+        self.assertEqual(sum(b"Section dropped successfully." in page for page in results), 1)
+        self.assertEqual(sum(b"You are not enrolled in this section." in page for page in results), 1)
+        self.assertEqual((self.records(), self.seats(5)), ([], 1))
+
     def test_duplicate_section_and_second_section_of_same_course(self):
         client = self.student()
         self.action(client, "/register/1")
@@ -168,14 +237,16 @@ class EnrollmentTests(unittest.TestCase):
 
     def test_anonymous_operations_require_authenticated_session(self):
         token = csrf(self.client.get("/"))
-        response = self.client.post("/register/1", data={"csrf": token})
-        self.assertEqual((response.status_code, response.location), (303, "/"))
+        self.assertEqual(self.client.get("/timetable").location, "/")
+        for path in ("/register/1", "/drop/1"):
+            response = self.client.post(path, data={"csrf": token})
+            self.assertEqual((response.status_code, response.location), (303, "/"))
         self.assertEqual(self.records(), [])
 
     def test_all_posts_require_csrf(self):
         self.assertEqual(self.client.post("/", data={"username": "leen", "password": "demo-student"}).status_code, 400)
         client = self.student()
-        for path in ("/register/1", "/logout"):
+        for path in ("/register/1", "/drop/1", "/logout"):
             self.assertEqual(client.post(path, data={"csrf": "incorrect"}).status_code, 400)
         self.assertEqual(self.records(), [])
 

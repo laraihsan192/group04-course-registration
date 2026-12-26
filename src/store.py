@@ -143,3 +143,25 @@ def normalize_meetings(connection):
 
 def search(connection, query):
     return connection.execute(SEARCH, (query, query)).fetchall()
+
+
+def timetable(connection, student):
+    # A left join keeps sections with meeting times still to be announced.
+    return connection.execute(
+        f"""WITH weekly AS (
+            SELECT s.id, c.code, c.name, s.number, m.id AS meeting_id,
+                   m.day, m.start_time, m.end_time, {DAY_ORDER} AS weekday,
+                   CASE WHEN m.start_time IS NOT NULL
+                        THEN meeting_minutes(m.start_time) END AS start_minute
+            FROM enrollment AS e JOIN section AS s ON s.id = e.section_id
+            JOIN course AS c ON c.code = s.code
+            LEFT JOIN meeting_time AS m ON m.section_id = s.id
+            WHERE e.student = ?
+        )
+        SELECT *, ROW_NUMBER() OVER (
+                   PARTITION BY id ORDER BY weekday, start_minute, meeting_id
+               ) = 1 AS first_meeting
+        FROM weekly
+        ORDER BY weekday, start_minute, code, id, meeting_id""",
+        (student,),
+    ).fetchall()

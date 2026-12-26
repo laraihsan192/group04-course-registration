@@ -18,7 +18,7 @@ Every functional requirement has a primary use case. UC3 includes UC4–UC6.
 ## Requirements → design → code → tests
 
 Version numbers describe the planned increments in the [development plan](incremental_development_plan.md).
-Test evidence is from the Phase 2 branch. See the [test record](testing.md).
+Test evidence covers the Phase 2 baseline and the Phase 3 branch. See the [test record](testing.md).
 
 | Requirement | Use case and design | Increment | Implementation | Tests | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ Test evidence is from the Phase 2 branch. See the [test record](testing.md).
 | FR-04 | UC4 via UC3 · [Registration activity](../uml/rendered/registration_activity.svg) | 0.2 | [enrollment.py](../src/enrollment.py) · verify_prerequisites | [Enrollment tests](../tests/test_enrollment.py) · missing prerequisite leaves records unchanged. | Verified |
 | FR-05 | UC5 via UC3 · [Registration sequence](../uml/rendered/registration_sequence.svg) | 0.2 | [enrollment.py](../src/enrollment.py) · check_seats. [store.py](../src/store.py) · remaining seats | [Enrollment tests](../tests/test_enrollment.py) · full section and updated seat counts. | Verified |
 | FR-06 | UC6 via UC3 · [Registration activity](../uml/rendered/registration_activity.svg) | 0.2 | [enrollment.py](../src/enrollment.py) · check_conflicts | [Enrollment tests](../tests/test_enrollment.py) · named overlapping course, adjacent meetings, legacy time normalization, and invalid format rejection. | Verified |
-| FR-07 | UC7 · [Drop flow](use_case_descriptions.md#uc7-drop-section) | 0.3 | Planned | Planned · seat release, closed drop period, and ownership. | Planned for 0.3 |
-| FR-08 | UC8 · [Data model](../uml/data_model.md), [timetable flow](use_case_descriptions.md#uc8-view-timetable) | 0.3 | Planned | Planned · weekday and time order, empty timetable, and isolation. | Planned for 0.3 |
-| NFR-01 | UC1, UC3, UC7, UC8 · [Web components](../uml/rendered/component_app.svg) | 0.1–0.3 | [app.py](../src/app.py) · session lookup and CSRF check. [enrollment.py](../src/enrollment.py) · student-scoped registration. Drop and timetable isolation planned for 0.3. | [Enrollment tests](../tests/test_enrollment.py) · anonymous registration, account isolation during registration, invalid form token, logout, and expiry. | Registration verified. Drop and timetable planned. |
+| FR-07 | UC7 · [Drop flow](use_case_descriptions.md#uc7-drop-section) | 0.3 | [app.py](../src/app.py) · drop route. [enrollment.py](../src/enrollment.py) · ownership and deletion | [Enrollment tests](../tests/test_enrollment.py) · seat release, closed period, repeated drop, and simultaneous drops. | Verified |
+| FR-08 | UC8 · [Data model](../uml/data_model.md), [timetable flow](use_case_descriptions.md#uc8-view-timetable) | 0.3 | [store.py](../src/store.py) · ordered timetable. [timetable template](../src/templates/timetable.html) · meetings, empty view, and drop link | [Enrollment tests](../tests/test_enrollment.py) · weekday/time order, empty view, unscheduled sections, and student isolation. | Verified |
+| NFR-01 | UC1, UC3, UC7, UC8 · [Web components](../uml/rendered/component_app.svg) | 0.1–0.3 | [app.py](../src/app.py) · session lookup and form protection. [store.py](../src/store.py) and [enrollment.py](../src/enrollment.py) · student-scoped queries and writes | [Enrollment tests](../tests/test_enrollment.py) · anonymous requests, cross-account isolation, form tokens, logout, and expiry. | Verified |
 | NFR-02 | UC3 and UC5 · [Registration sequence](../uml/rendered/registration_sequence.svg) | 0.2 | [store.py](../src/store.py) · write transaction. [enrollment.py](../src/enrollment.py) · check and insert | [Enrollment tests](../tests/test_enrollment.py) · two clients contend for the final seat and exactly one succeeds. | Verified |
