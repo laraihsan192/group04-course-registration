@@ -42,7 +42,7 @@ Search for CS201 by code or “Data Structures” by title. Section 01 has
 available seats and Section 02 is full. After enrolling in CS201 Section 01, AI301 Section 01 is rejected for overlap
 and CS220 Section 01 is accepted because it starts exactly when CS201 ends.
 Open **My timetable** to see the enrolled meetings. Dropping a section there
-removes its meetings and frees a seat in the catalog.
+removes its meetings and frees a seat in the catalog. Wide screens show a weekly grid above the list of sections.
 
 The default demo database is `instance/catalog.sqlite3`. Set `COURSE_DB`
 to a new file path for a clean demo. Set `COURSE_REGISTRATION_OPEN=0` or
@@ -83,7 +83,8 @@ python -m unittest discover -s tests -v
 - [v0.1.0-design](https://github.com/laraihsan192/group04-course-registration/releases/tag/v0.1.0-design) — Reviewed design for demo sign-in and course search.
 - [Sign-in and course-search prototype](https://github.com/laraihsan192/group04-course-registration/tree/feature/sign-in-course-search) — Extra progress toward `v0.1.0`. Its six baseline tests passed when rerun during reconciliation.
 
-  
+The `v0.1.0`, `v0.2.0`, `v0.3.0` and `v1.0.0` tags have not been created. They wait for review and merge.
+
 ## Contributions
 
 We worked together on the first design checkpoint. Each team member

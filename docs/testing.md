@@ -41,3 +41,24 @@ The walkthrough passed on commit `6266e8c` using a fresh demo database.
 | Register for CS220 Section 01 first, then CS201 Section 01 | Sunday and Tuesday meetings appear in start-time order, with CS201 before CS220 and one **Drop** button per section. |
 | Drop CS201 Section 01 from **My timetable** | The app confirms the drop, removes both CS201 meetings, and keeps both CS220 meetings. The CS201 seat count returns from 7 to 8. |
 | Sign out and open the timetable under a second demo account | The second account shows an empty timetable while CS220 remains enrolled under the first account. |
+
+## Interface update walkthrough
+
+Code commit `56fddd5`, tested on 26 December 2026. A clean clone ran these commands with Python 3.12.3.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+All 31 tests passed. A scripted headless Chromium walkthrough (not Safari) ran the
+same code at 1280 px and 375 px widths, one after the other on a disposable database.
+
+- Invalid sign-in showed an error, and empty search and timetable states displayed.
+- Full, duplicate, overlapping and missing-prerequisite requests were rejected with reasons.
+- Back-to-back CS220 was accepted. The weekly grid showed Sunday and Tuesday meetings.
+- Drops confirmed, and CS201 Section 01 returned to eight seats.
+- Neither width scrolled sideways. Screenshots of the main states were reviewed.
+
+Closed periods, repeated drops, student isolation and the last-seat race are covered
+by the automated tests. Safari, a physical phone and a screen reader remain unchecked.
