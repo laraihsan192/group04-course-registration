@@ -29,5 +29,15 @@ include demo accounts and scenarios for a browser walkthrough.
 
 A live HTTP walkthrough used two independent demo sessions. It verified the
 protected timetable, meeting order, account isolation, successful drop,
-exact seat restoration, and repeated-drop rejection. An interactive browser
-walkthrough of the Phase 3 flows remains pending.
+exact seat restoration, and repeated-drop rejection.
+
+## Phase 3 browser walkthrough
+
+The walkthrough passed on commit `6266e8c` using a fresh demo database.
+
+| Step | Observed result |
+| --- | --- |
+| Visit `/timetable` while signed out, then sign in and open **My timetable** | The app redirects to sign-in. The demo account shows an empty timetable. |
+| Register for CS220 Section 01 first, then CS201 Section 01 | Sunday and Tuesday meetings appear in start-time order, with CS201 before CS220 and one **Drop** button per section. |
+| Drop CS201 Section 01 from **My timetable** | The app confirms the drop, removes both CS201 meetings, and keeps both CS220 meetings. The CS201 seat count returns from 7 to 8. |
+| Sign out and open the timetable under a second demo account | The second account shows an empty timetable while CS220 remains enrolled under the first account. |
